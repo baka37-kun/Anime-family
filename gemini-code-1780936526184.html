@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anime Family GC - Secret Space ✨</title>
+    <style>
+        /* General Reset & Themes */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background 0.5s ease, border-color 0.5s ease, color 0.3s ease;
+        }
+
+        /* DEFAULT MODE: Cute Anime Vibe */
+        body {
+            background: linear-gradient(135deg, #090714, #130f26, #1c1635);
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* DARK SEINEN MODE OVERRIDES */
+        body.seinen-mode {
+            background: linear-gradient(135deg, #050505, #120205, #1a0208);
+            color: #e0e0e0;
+        }
+
+        /* Sparklers Animation */
+        .sparkle {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-20px) scale(0); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(100vh) scale(1); opacity: 0; }
+        }
+
+        /* Mode Toggle Button */
+        .theme-toggle-btn {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 100;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .seinen-mode .theme-toggle-btn {
+            background: rgba(255, 77, 109, 0.15);
+            border-color: #ff4d6d;
+            color: #ff4d6d;
+            box-shadow: 0 0 10px rgba(255, 77, 109, 0.3);
+        }
+
+        /* Header Styling */
+        .header-section {
+            text-align: center;
+            margin: 30px 0 20px 0;
+            z-index: 10;
+        }
+
+        .header-section h1 {
+            font-size: 2.5rem;
+            color: #ff4d6d;
+            text-shadow: 0 0 15px rgba(255, 77, 109, 0.6);
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+        .seinen-mode .header-section h1 {
+            color: #e63946;
+            text-shadow: 0 0 15px rgba(230, 57, 70, 0.8), 0 0 30px rgba(0,0,0,0.8);
+        }
+
+        .header-section h2 {
+            font-size: 1.4rem;
+            color: #ffb3c6;
+            font-weight: 400;
+            margin-bottom: 15px;
+        }
+        .seinen-mode .header-section h2 { color: #888; }
+
+        .credits {
+            font-size: 1.1rem;
+            color: #00f5d4;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(0, 245, 212, 0.4);
+            background: rgba(0, 245, 212, 0.1);
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            border: 1px solid rgba(0, 245, 212, 0.3);
+        }
+        .seinen-mode .credits {
+            color: #ff4d6d;
+            background: rgba(255, 77, 109, 0.05);
+            border-color: rgba(255, 77, 109, 0.4);
+            text-shadow: 0 0 10px rgba(255, 77, 109, 0.5);
+        }
+
+        .gc-story {
+            max-width: 500px;
+            text-align: center;
+            font-size: 0.95rem;
+            color: #a5a1b8;
+            line-height: 1.5;
+            margin: 15px auto 25px auto;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+
+        /* Friends Container */
+        .friends-container {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            z-index: 10;
+        }
+
+        /* Folder Styling */
+        .friend-folder {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 20px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .friend-folder.priority {
+            border: 2px solid #ff4d6d;
+            background: rgba(255, 77, 109, 0.06);
+            box-shadow: 0 8px 32px rgba(255, 77, 109, 0.25);
+        }
+        .seinen-mode .friend-folder.priority {
+            border-color: #9b2226;
+            background: rgba(155, 34, 38, 0.08);
+        }
+
+        .friend-folder.game-folder {
+            border: 2px solid #00f5d4;
+            background: rgba(0, 245, 212, 0.02);
+        }
+        .seinen-mode .friend-folder.game-folder {
+            border-color: #ae2012;
+            background: rgba(174, 32, 18, 0.03);
+        }
+
+        .friend-name {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #ffb3c6;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .priority .friend-name { color: #ff4d6d; }
+        .game-folder .friend-name { color: #00f5d4; }
+        .seinen-mode .game-folder .friend-name { color: #ae2012; }
+
+        /* Passkey Input Module */
+        .passkey-box { display: flex; gap: 10px; margin-top: 10px; }
+        .passkey-input {
+            flex: 1;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(0, 0, 0, 0.4);
+            color: white;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        .passkey-input:focus { border-color: #ff758f; }
+
+        .unlock-btn {
+            background: linear-gradient(45deg, #ff758f, #ff4d6d);
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.3);
+        }
+
+        /* Secret Content Dynamic Fade */
+        .secret-content {
+            display: none;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px dashed rgba(255, 255, 255, 0.2);
+            animation: fadeIn 0.5s ease forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .wish-text {
+            font-style: italic;
+            color: #f0eded;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 15px;
+            border-radius: 12px;
+            border-left: 4px solid #ff4d6d;
+        }
+
+        /* Flipping Cards Grid layout */
+        .cards-grid { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+        .flip-card { background-color: transparent; width: 135px; height: 185px; perspective: 1000px; cursor: pointer; margin-bottom: 10px; }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back { position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; border-radius: 14px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 12px; }
+        
+        .flip-card-front {
+            background: linear-gradient(135deg, #ff758f, #ff4d6d);
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .seinen-mode .flip-card-front {
+            background: linear-gradient(135deg, #1a0508, #4a0d17);
+            border-color: #ff4d6d;
+            color: #ff4d6d;
+        }
+
+        .flip-card-back { background: #ffffff; color: #222222; transform: rotateY(180deg); box-shadow: 0 4px 12px rgba(0,0,0,0.3); font-size: 0.85rem; font-weight: 500; line-height: 1.4; }
+
+        /* Bubble Roulette Game Styles */
+        .bubble-container { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-top: 15px; padding: 10px; }
+        .bubble {
+            width: 65px;
+            height: 65px;
+            background: radial-gradient(circle at 30% 30%, rgba(0, 245, 212, 0.9), rgba(0, 180, 212, 0.5));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 245, 212, 0.3);
+        }
+        .seinen-mode .bubble {
+            background: radial-gradient(circle at 30% 30%, rgba(230, 57, 70, 0.9), rgba(155, 34, 38, 0.6));
+            box-shadow: 0 5px 15px rgba(230, 57, 70, 0.3);
+        }
+        .bubble:active { transform: scale(0.85); }
+
+        .joke-display {
+            margin-top: 20px;
+            min-height: 60px;
+            color: #00f5d4;
+            font-weight: bold;
+            font-size: 1.05rem;
+            text-shadow: 0 0 8px rgba(0, 245, 212, 0.3);
+            background: rgba(0,0,0,0.4);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 245, 212, 0.3);
+            text-align: center;
+        }
+        .seinen-mode .joke-display { color: #e63946; border-color: #e63946; text-shadow: 0 0 8px rgba(230, 57, 70, 0.3); }
+
+        /* UPGRADED SURVEY POLL SECTION */
+        .survey-folder {
+            border: 2px dashed #00f5d4;
+            background: rgba(0, 245, 212, 0.03);
+            margin-top: 20px;
+        }
+        .seinen-mode .survey-folder { border-color: #ff4d6d; background: rgba(255, 77, 109, 0.02); }
+        
+        .survey-title { font-size: 1.3rem; color: #00f5d4; font-weight: bold; margin-bottom: 15px; text-align: center; }
+        .seinen-mode .survey-title { color: #ff4d6d; }
+
+        .form-row { display: flex; gap: 10px; width: 100%; margin-bottom: 12px; }
+        .form-group { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+        .form-group label { color: #ffb3c6; font-size: 0.85rem; font-weight: bold; }
+        .seinen-mode .form-group label { color: #aaa; }
+
+        .survey-input, .survey-select, .survey-textarea {
+            width: 100%;
+            padding: 10px 12px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: white;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        .survey-input:focus, .survey-select:focus, .survey-textarea:focus { border-color: #00f5d4; }
+        .seinen-mode .survey-input:focus, .seinen-mode .survey-select:focus, .seinen-mode .survey-textarea:focus { border-color: #ff4d6d; }
+
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(45deg, #00f5d4, #00b4d8);
+            color: #090714;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+            box-shadow: 0 4px 15px rgba(0, 245, 212, 0.3);
+        }
+        .seinen-mode .submit-btn {
+            background: linear-gradient(45deg, #e63946, #9b2226);
+            color: white;
+            box-shadow: 0 4px 15px rgba(230, 57, 70, 0.3);
+        }
+
+        /* LIVE SURPRISE GENERATED CARD */
+        .live-card-display {
+            display: none;
+            margin-top: 20px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02));
+            border: 2px solid #00f5d4;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 0 15px rgba(0, 245, 212, 0.2);
+            animation: fadeIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        .seinen-mode .live-card-display {
+            border-color: #e63946;
+            box-shadow: 0 0 15px rgba(230, 57, 70, 0.3);
+            background: rgba(10, 2, 4, 0.8);
+        }
+
+        .live-card-header {
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: #ff4d6d;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        .seinen-mode .live-card-header { color: #e63946; }
+
+        .live-card-body {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #e0e0e0;
+            text-align: center;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- THEME TOGGLE SWITCH -->
+    <button class="theme-toggle-btn" onclick="toggleTheme()">Aesthetic Style: Normal 🌸</button>
+
+    <!-- Header Section -->
+    <div class="header-section">
+        <h1>ANIME FAMILY</h1>
+        <h2>Best Friends Forever 🌸</h2>
+        <div class="credits">Created by: Kun ✨</div>
+    </div>
+
+    <div class="gc-story">
+        "We met on an Instagram Group Chat, and now we are an inseparable family! Pop bubbles for random group drama or unlock your personalized secret folders!"
+    </div>
+
+    <div class="friends-container">
+
+        <!-- UNLOCKED MINI-GAME FOLDER (No Passkey!) -->
+        <div class="friend-folder game-folder">
+            <div class="friend-name">🎮 Anime Family Roulette</div>
+            <p style="color: #a5a1b8; font-size: 0.9rem; margin-bottom: 10px;">Pop any bubble! Every pop targets a random friend with a chaotic inside joke! 💥</p>
+            <div class="bubble-container">
+                <div class="bubble" onclick="popRandomJoke()">🎈</div>
+                <div class="bubble" onclick="popRandomJoke()">🎈</div>
+                <div class="bubble" onclick="popRandomJoke()">🎈</div>
+                <div class="bubble" onclick="popRandomJoke()">🎈</div>
+            </div>
+            <div class="joke-display" id="joke-display">Click any bubble to start the chaos!</div>
+        </div>
+
+        <!-- 1st: CHU CHU (Top Priority with 3 Cards!) -->
+        <div class="friend-folder priority" id="folder-chuchu">
+            <div class="friend-name">👑 Chu Chu</div>
+            <div class="passkey-box">
+                <input type="password" class="passkey-input" id="pass-chuchu" placeholder="Enter Secret Passkey...">
+                <button class="unlock-btn" onclick="checkPassword('chuchu', 'chu123')">Unlock</button>
+            </div>
+            <div class="secret-content" id="content-chuchu">
+                <div class="wish-text">"To the crown jewel of our GC, Chu Chu! You always bring the best energy here."</div>
+                <div class="cards-grid">
+                    <div class="flip-card" onclick="toggleFlip(this)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">Wish 🎁</div>
+                            <div class="flip-card-back">May your life be full of endless laughter and perfect moments! ✨</div>
+                        </div>
+                    </div>
+                    <div class="flip-card" onclick="toggleFlip(this)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">Funny Note 🤪</div>
+                            <div class="flip-card-back">You text so fast, I think you have four hands or an AI assistant! 😂</div>
+                        </div>
+                    </div>
+                    <div class="flip-card" onclick="toggleFlip(this)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">Secret 🤫</div>
+                            <div class="flip-card-back">GC would literally be dead silent without your chaos. Thanks for being you!</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2nd: ZORO -->
+        <div class="friend-folder" id="folder-zoro">
+            <div class="friend-name">⚔️ Zoro</div>
+            <div class="passkey-box">
+                <input type="password" class="passkey-input" id="pass-zoro" placeholder="Enter Secret Passkey...">
+                <button class="unlock-btn" onclick="checkPassword('zoro', 'zoro123')">Unlock</button>
+            </div>
+            <div class="secret-content" id="content-zoro">
+                <div class="wish-text">"To our legendary swordsman Zoro! Thanks for always being a real one."</div>
+                <div class="cards-grid">
+                    <div class="flip-card" onclick="toggleFlip(this)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">Wish ⚔️</div>
+                            <div class="flip-card-back">Wishing you endless success, health, and massive gains!</div>
+                        </div>
+                    </div>
+                    <div class="flip-card" onclick="toggleFlip(this)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">Fact 😂</div>
+                            <div class="flip-card-back">I bet you got lost three times before opening this link! 🧭</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3rd: GHOSTY -->
+        <div class="friend-folder" id="folder-ghosty">
+            <div class="friend-name">👻 Ghosty</div>
+            <div class="passkey-box">
+                <input type="password" class="passkey-input" id="pass-ghosty" placeholder="Enter Secret Passkey...">
+                <button class="unlock-btn" onclick="checkPassword('ghosty', 'ghosty123')">Unlock</button>
+            </div>
+            <div class="secret-content" id="content-ghosty">
+                <div class="wish-text">"Ghosty! The coolest presence in our active group chat."</div>
+                <div class="cards-grid">
+                    <div class="flip-card" onclick="toggleFlip(this)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">Wish 👻</div>
+                            <div class="flip-card-back">May all your silent dreams turn into successful realities!</div>
+                        </div>
+                    </div>
+                    <div class="flip-card" onclick="toggleFlip(this)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">Meme 💀</div>
+                            <div class="flip-card-back">You vanish from the GC so fast, it's actually paranormal!</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4th: SHUBH -->
+        <div class="friend-folder" id="folder-shubh">
+            <div class="friend-name">🎵 Shubh</div>
+            <div class="passkey-box">
+                <input type="password" class="passkey-input" id="pass-shubh" placeholder="Enter Secret Passkey...">
+                <button class="unlock-btn" onclick="checkPassword('shubh', 'shubh123')">Unlock</button>
+            </div>
+            <div class="secret-content" id="content-shubh">
+                <div class="wish-text">"Shubh, may your rhythm never fade. Keep shining bright."</div>
+                <div class="cards-grid">
+                    <div class="flip-card" onclick="toggleFlip(this)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">Wish ⭐</div>
+                            <div class="flip-card-back">Hoping you hit all your life goals without a single glitch!</div>
+                        </div>
+                    </div>
+                    <div class="flip-card" onclick="toggleFlip(this)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">Joke 🤡</div>
+                            <div class="flip-card-back">Your active status is rarer than a 5-star gacha pull! 🌟</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5th: LUCA CHAN -->
+        <div class="friend-folder" id="folder-lucachan">
+            <div class="friend-name">🌸 Luca Chan</div>
+            <div class="passkey-box">
+                <input type="password" class="passkey-input" id="pass-lucachan" placeholder="Enter Secret Passkey...">
+                <button class="unlock-btn" onclick="checkPassword('lucachan', 'luca123')">Unlock</button>
+            </div>
+            <div class="secret-content" id="content-lucachan">
+                <div class="wish-text">"Luca Chan, the ultimate source of wholesome vibes in the family."</div>
+                <div class="cards-grid">
+                    <div class="flip-card" onclick="toggleFlip(this)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">Wish 🌸</div>
+                            <div class="flip-card-back">Wishing you endless peaceful days and top-tier joy!</div>
+                        </div>
+                    </div>
+                    <div class="flip-card" onclick="toggleFlip(this)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">Tease 🤭</div>
+                            <div class="flip-card-back">Please stop sending reels at 3 AM and get some sleep! 🛌</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6th: DASUN -->
+        <div class="friend-folder" id="folder-dasun">
+            <div class="friend-name">💎 Dasun</div>
+            <div class="passkey-box">
+                <input type="password" class="passkey-input" id="pass-dasun" placeholder="Enter Secret Passkey...">
+                <button class="unlock-btn" onclick="checkPassword('dasun', 'dasun123')">Unlock</button>
+            </div>
+            <div class="secret-content" id="content-dasun">
+                <div class="wish-text">"Dasun, a gem of a person. Truly glad to have you around."</div>
+                <div class="cards-grid">
+                    <div class="flip-card" onclick="toggleFlip(this)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">Wish 💎</div>
+                            <div class="flip-card-back">May your future be as shiny and bright as a polished diamond!</div>
+                        </div>
+                    </div>
+                    <div class="flip-card" onclick="toggleFlip(this)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">Hehe 🐒</div>
+                            <div class="flip-card-back">We see you lurking and reading texts without typing. Busted! 👀</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7th: WAGURI -->
+        <div class="friend-folder" id="folder-waguri">
+            <div class="friend-name">🧸 Waguri</div>
+            <div class="passkey-box">
+                <input type="password" class="passkey-input" id="pass-waguri" placeholder="Enter Secret Passkey...">
+                <button class="unlock-btn" onclick="checkPassword('waguri', 'waguri123')">Unlock</button>
+            </div>
+            <div class="secret-content" id="content-waguri">
+                <div class="wish-text">"Waguri, you hold a remarkably special, close, and permanent place here."</div>
+                <div class="cards-grid">
+                    <div class="flip-card" onclick="toggleFlip(this)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">Wish ❤️</div>
+                            <div class="flip-card-back">Wishing you all the happiness, absolute comfort, and peace in life!</div>
+                        </div>
+                    </div>
+                    <div class="flip-card" onclick="toggleFlip(this)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">Fun Box 🍿</div>
+                            <div class="flip-card-back">Easily the kindest soul in this entire madhouse GC! ✨</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- UPGRADED OPINION POLL SECTION -->
+        <div class="friend-folder survey-folder">
+            <div class="survey-title">📬 Send a Secret Best Friend Note</div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="sender-name">Who is writing? 👤</label>
+                    <input type="text" id="sender-name" class="survey-input" placeholder="Your name...">
+                </div>
+                <div class="form-group">
+                    <label for="friend-select">Who is this for? 🎯</label>
+                    <select id="friend-select" class="survey-select">
+                        <option value="">-- Select --</option>
+                        <option value="Kun">Kun 😎</option>
+                        <option value="Chu Chu">Chu Chu 👑</option>
+                        <option value="Zoro">Zoro ⚔️</option>
+                        <option value="Ghosty">Ghosty 👻</option>
+                        <option value="Shubh">Shubh 🎵</option>
+                        <option value="Luca Chan">Luca Chan 🌸</option>
+                        <option value="Dasun">Dasun 💎</option>
+                        <option value="Waguri">Waguri 🧸</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label for="reason-text">Explain your message/wishes 📝</label>
+                <textarea id="reason-text" class="survey-textarea" rows="3" placeholder="Write down the explanation here..."></textarea>
+            </div>
+
+            <button class="submit-btn" onclick="generateSecretCard()">Generate Secret Card ✨</button>
+
+            <!-- LIVE DYNAMIC SECRET CARD GENERATION BOX -->
+            <div class="live-card-display" id="live-card">
+                <div class="live-card-header" id="card-header-text">✨ From Someone To Someone ✨</div>
+                <div class="live-card-body" id="card-body-text">Explanation message will appear here...</div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 1. Aesthetic Vibe Theme Switcher ---
+        function toggleTheme() {
+            const btn = document.querySelector('.theme-toggle-btn');
+            document.body.classList.toggle('seinen-mode');
+            
+            if(document.body.classList.contains('seinen-mode')) {
+                btn.innerHTML = "Aesthetic Style: Dark Seinen 🖤";
+            } else {
+                btn.innerHTML = "Aesthetic Style: Normal 🌸";
+            }
+        }
+
+        // --- 2. Dynamic Sparklers Generation ---
+        function createSparkles() {
+            const sparkleCount = 35;
+            for (let i = 0; i < sparkleCount; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.classList.add('sparkle');
+                sparkle.style.left = Math.random() * 100 + 'vw';
+                sparkle.style.top = -Math.random() * 20 + 'px';
+                sparkle.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                sparkle.style.animationDelay = Math.random() * 4 + 's';
+                
+                const size = Math.random() * 4 + 2;
+                sparkle.style.width = size + 'px';
+                sparkle.style.height = size + 'px';
+                
+                const colors = ['#ffffff', '#fff3b0', '#ffea79', '#00f5d4', '#ff758f'];
+                sparkle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                sparkle.style.boxShadow = `0 0 8px ${sparkle.style.background}`;
+                document.body.appendChild(sparkle);
+            }
+        }
+        window.onload = createSparkles;
+
+        // --- 3. Passkey Authentication ---
+        function checkPassword(friendId, correctPassword) {
+            const inputVal = document.getElementById('pass-' + friendId).value;
+            const contentDiv = document.getElementById('content-' + friendId);
+            
+            if(inputVal === correctPassword) {
+                contentDiv.style.display = 'block';
+                document.querySelector('#folder-' + friendId + ' .passkey-box').style.display = 'none';
+            } else {
+                alert('Access Denied! Please ask Kun or your friend for the right key! 🤫');
+            }
+        }
+
+        // --- 4. Card Flip Logic ---
+        function toggleFlip(card) { card.classList.toggle('flipped'); }
+
+        // --- 5. Roulette Game Logic ---
+        const friendsJokes = [
+            "👑 CHU CHU typed a paragraph so fast that Instagram servers crashed for 5 minutes! 💻",
+            "⚔️ ZORO got lost on his way to the chat room and ended up replying to a post from 2018! 🧭",
+            "👻 GHOSTY read your message, teleported out of existence, and left everyone on read safely! 💀",
+            "🎵 SHUBH's texting speed is slower than an old dial-up internet connection! 🦖",
+            "🌸 LUCA CHAN spent 4 hours choosing the perfect wholesome emoji and missed the whole drama!",
+            "💎 DASUN is permanently lurking in the shadows, collecting screenshots of everyone! 📸",
+            "🧸 WAGURI is officially the only normal person trying to preserve our collective brain cells!",
+            "😎 KUN (The Mastermind) is watching everyone tap bubbles like a proud anime commander! 👑"
+        ];
+
+        function popRandomJoke() {
+            const display = document.getElementById('joke-display');
+            const randomIndex = Math.floor(Math.random() * friendsJokes.length);
+            display.innerHTML = "💥 " + friendsJokes[randomIndex];
+            display.style.transform = "scale(1.03)";
+            setTimeout(() => { display.style.transform = "scale(1)"; }, 120);
+        }
+
+        // --- 6. LIVE CARD GENERATOR LOGIC ---
+        function generateSecretCard() {
+            const sender = document.getElementById('sender-name').value.trim();
+            const recipient = document.getElementById('friend-select').value;
+            const explanation = document.getElementById('reason-text').value.trim();
+
+            if(!sender || !recipient || !explanation) {
+                alert('Please fill out all fields to generate the secret card! 🤫');
+                return;
+            }
+
+            // Update live card content
+            document.getElementById('card-header-text').innerHTML = `📩 Message from <strong>${sender}</strong> to <strong>${recipient}</strong>`;
+            document.getElementById('card-body-text').innerText = `"${explanation}"`;
+
+            // Reveal the card
+            document.getElementById('live-card').style.display = 'block';
+
+            // Clear inputs for the next entry
+            document.getElementById('sender-name').value = "";
+            document.getElementById('friend-select').value = "";
+            document.getElementById('reason-text').value = "";
+        }
+    </script>
+</body>
+</html>
